@@ -1,0 +1,7 @@
+{
+  "host": "127.0.0.1",
+  "puertoApi": 8001,
+  "puertoWebSocket": 9001,
+  "puertoTcp": 1883,
+  "preferirWebSocket": true
+}

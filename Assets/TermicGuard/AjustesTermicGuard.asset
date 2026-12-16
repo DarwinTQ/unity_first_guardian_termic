@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a80d9b68d22e90d2f15efdf59cb442dc, type: 3}
+  m_Name: AjustesTermicGuard
+  m_EditorClassIdentifier: 
+  host: 172.22.229.103
+  puertoApi: 8001
+  puertoWebSocket: 9001
+  puertoTcp: 1883
+  preferirWebSocket: 1
+  prefijoTopicos: termic_guard/
+  intervaloRestS: 5
+  ventanaActivoS: 20
+  umbralAlarmaC: 40
+  maxLecturasPorNodo: 120
