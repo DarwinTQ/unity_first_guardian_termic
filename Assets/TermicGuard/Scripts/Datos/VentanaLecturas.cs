@@ -14,9 +14,10 @@ namespace TermicGuard.Datos
 
         public IReadOnlyList<Lectura> Items => items;
 
-        /// <summary>Lectura en vivo (MQTT), siempre más nueva que las anteriores.</summary>
+        /// <summary>Lectura MQTT. Una repetida (mismo arranque y seq) se ignora, como hace el filtro del Edge.</summary>
         public void Agregar(Lectura lectura)
         {
+            if (lectura.Seq.HasValue && items.Any(l => l.Seq == lectura.Seq && l.BootId == lectura.BootId)) return;
             items.Add(lectura);
             Recortar();
         }

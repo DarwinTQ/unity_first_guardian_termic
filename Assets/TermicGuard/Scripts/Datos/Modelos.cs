@@ -71,6 +71,33 @@ namespace TermicGuard.Datos
         [JsonProperty("n")] public int? N { get; init; }
         [JsonProperty("uptime_ms")] public long? UptimeMs { get; init; }
         [JsonProperty("boot_id")] public string BootId { get; init; }
+        /// <summary>Tiempo que esperó en el buffer del nodo (0 = en vivo).</summary>
+        [JsonProperty("retraso_ms")] public long RetrasoMs { get; init; }
+    }
+
+    /// <summary>Contadores que el Edge publica cada 2 s en edge/estado (retenido).</summary>
+    public sealed record EstadoEdge
+    {
+        [JsonProperty("edge_id")] public string EdgeId { get; init; }
+        [JsonProperty("backend_ok")] public bool BackendOk { get; init; }
+        [JsonProperty("buffer_pendientes")] public int BufferPendientes { get; init; }
+        [JsonProperty("buffer_descartados")] public int BufferDescartados { get; init; }
+        [JsonProperty("bytes_crudos")] public long BytesCrudos { get; init; }
+        [JsonProperty("bytes_enviados")] public long BytesEnviados { get; init; }
+        [JsonProperty("r_trafico")] public double? RTrafico { get; init; }
+        [JsonProperty("duplicados_filtrados")] public int DuplicadosFiltrados { get; init; }
+        [JsonProperty("alarmas")] public int Alarmas { get; init; }
+        [JsonProperty("cmd_pendientes")] public int CmdPendientes { get; init; }
+        [JsonProperty("modo")] public string Modo { get; init; }
+        [JsonProperty("regla_en")] public string ReglaEn { get; init; }
+    }
+
+    /// <summary>GET /metricas/twin: estadísticos de T_conv en ms.</summary>
+    public sealed record MetricasTwin
+    {
+        [JsonProperty("n")] public int N { get; init; }
+        [JsonProperty("p50")] public double? P50 { get; init; }
+        [JsonProperty("p95")] public double? P95 { get; init; }
     }
 
     public sealed record UltimaLectura

@@ -36,6 +36,9 @@ namespace TermicGuard.Twin
         public IReadOnlyCollection<double?> Latencias => latencias;
         readonly Queue<double?> latencias = new Queue<double?>();
 
+        /// <summary>T_conv medido por el backend; null hasta la primera respuesta.</summary>
+        public MetricasTwin Convergencia { get; private set; }
+
         public string Seleccionado { get; private set; }
         public IReadOnlyList<Comando> Historial { get; private set; } = Array.Empty<Comando>();
         public bool Enviando { get; private set; }
@@ -115,6 +118,9 @@ namespace TermicGuard.Twin
             }
             catch (Exception ex) { Debug.LogWarning($"[TermicGuard] /dispositivos: {ex.Message}"); }
 
+            try { Convergencia = await api.MetricasTwin(); }
+            catch (Exception ex) { Debug.LogWarning($"[TermicGuard] /metricas/twin: {ex.Message}"); }
+
             await CargarHistorial(Seleccionado);
         }
 
@@ -182,7 +188,7 @@ namespace TermicGuard.Twin
             {
                 await api.PonerDeseado(id, relay);
                 Registro.AplicarTwin(await api.Twin(id)); // trae desired nuevo → PENDING hasta el ack
-                MensajeComando = $"Deseado: ventilador {(relay ? "encendido" : "apagado")}. Esperando al nodo…";
+                MensajeComando = $"Orden enviada: ventilador {(relay ? "encendido" : "apagado")}.";
             }
             catch (Exception ex)
             {
@@ -259,6 +265,7 @@ namespace TermicGuard.Twin
 
             var canvas = Ui.CrearCanvas();
             BarraSuperior.Crear(canvas.transform, this);
+            PanelEdge.Crear(canvas.transform, this);
             panel = PanelNodo.Crear(canvas.transform, this);
             Persona.Crear(this, camara, canvas.transform);
         }

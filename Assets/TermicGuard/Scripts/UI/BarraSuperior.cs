@@ -57,15 +57,16 @@ namespace TermicGuard.UI
             var broker = mqtt.Conectado
                 ? Paleta.Pintar("● conectado", Paleta.Synced) + $" {mqtt.Transporte}"
                 : Paleta.Pintar("● desconectado", Paleta.Diverged);
-            var edge = planta.Registro.EstadoEdge;
-            if (edge != null && edge.Length > 40) edge = edge.Substring(0, 40) + "…";
+            var edge = planta.Registro.EdgeVivo(System.DateTime.UtcNow)
+                ? Paleta.Pintar("● activo", Paleta.Synced)
+                : Paleta.Pintar("● sin señal", Paleta.Diverged);
 
             var sep = Paleta.Pintar("   │   ", Paleta.Borde);
             string Rotulo(string s) => Paleta.Pintar($"<size=80%>{s}</size>", Paleta.TextoTenue);
             texto.text =
                 $"{Paleta.Pintar("■", Paleta.Acento)} <b><cspace=2>TERMICGUARD</cspace></b> {Rotulo("DIGITAL TWIN · DATA CENTER")}{sep}" +
                 $"{Rotulo("API")} {api}{stats}{sep}{Rotulo("BROKER")} {broker}{sep}" +
-                $"{Rotulo("EDGE")} <noparse>{edge ?? "—"}</noparse>{sep}{Rotulo("NODOS")} <b>{planta.Registro.Cantidad}</b>{sep}" +
+                $"{Rotulo("EDGE")} {edge}{sep}{Rotulo("NODOS")} <b>{planta.Registro.Cantidad}</b>{sep}" +
                 Paleta.Pintar(planta.Ajustes.host, Paleta.TextoTenue);
 
             // Modo degradado: cada camino cae por separado y la escena sigue.

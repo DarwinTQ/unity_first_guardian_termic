@@ -51,6 +51,9 @@ namespace TermicGuard.Servicios
         public async Task<List<Comando>> Historial(string nodo, int limite) =>
             JsonTG.LeerLista<Comando>(await Get($"/twins/{N(nodo)}/historial?limite={limite}").ConfigureAwait(false));
 
+        public async Task<MetricasTwin> MetricasTwin() =>
+            JsonTG.Leer<MetricasTwin>(await Get("/metricas/twin").ConfigureAwait(false));
+
         public async Task PonerDeseado(string nodo, bool relay)
         {
             using var cuerpo = new StringContent(relay ? "{\"relay\":true}" : "{\"relay\":false}", Encoding.UTF8, "application/json");

@@ -1,0 +1,100 @@
+# TermicGuard - pila local completa
+#   docker compose up -d --build
+#
+# Puertos publicados en la laptop (172.22.229.103):
+#   1883  MQTT TCP        <- nodos ESP32
+#   9001  MQTT WebSocket  <- app Flutter (web / movil / desktop)
+#   8001  API REST        <- historial para la app
+#  27017  MongoDB         <- MongoDB Compass
+
+name: termic-guard
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: tg-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-datos:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: tg-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"   # nodos ESP32
+      - "9001:9001"   # navegador / app Flutter
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-datos:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h localhost -p 1883 -t '$$SYS/#' -C 1 -W 3 || exit 1"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+      start_period: 10s
+
+  # Nodo Edge: unico consumidor de la telemetria cruda. Filtra, agrega,
+  # aplica la regla local y sube eventos al backend por un buffer SQLite
+  # (store-and-forward). No toca Mongo: eso es del backend.
+  edge:
+    build: ./servicios
+    container_name: tg-edge
+    restart: unless-stopped
+    command: python -m edge
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      EDGE_API_URL: http://api:8001
+      EDGE_TOKEN: ${EDGE_TOKEN:-tg-edge-dev}
+      EDGE_MODO: ${EDGE_MODO:-agregado}
+      REGLA_EN: ${REGLA_EN:-edge}
+      EDGE_VENTANA: ${EDGE_VENTANA:-10}
+      EDGE_UMBRAL: ${EDGE_UMBRAL:-40.0}
+      EDGE_BUFFER: /datos/buffer.sqlite3
+      EDGE_BUFFER_MAX: ${EDGE_BUFFER_MAX:-50000}
+      EDGE_WAN_CAIDA: ${EDGE_WAN_CAIDA:-false}
+      EDGE_LATENCIA_WAN_MS: ${EDGE_LATENCIA_WAN_MS:-0}
+    volumes:
+      - edge-datos:/datos
+    depends_on:
+      mosquitto:
+        condition: service_started
+
+  # Backend: historial, Digital Twin y receptor de eventos del Edge.
+  api:
+    build: ./servicios
+    container_name: tg-api
+    restart: unless-stopped
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      EDGE_TOKEN: ${EDGE_TOKEN:-tg-edge-dev}
+      EDGE_UMBRAL: ${EDGE_UMBRAL:-40.0}
+      EDGE_VENTANA: ${EDGE_VENTANA:-10}
+    volumes:
+      - ./resultados:/app/resultados:ro   # GET /experimentos
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+
+volumes:
+  edge-datos:
+  mongo-datos:
+  mosquitto-datos:
+  mosquitto-log:

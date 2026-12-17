@@ -43,8 +43,12 @@ namespace TermicGuard.Datos
 
         public IEnumerable<EstadoNodo> Nodos => nodos.Values;
         public int Cantidad => nodos.Count;
-        /// <summary>Contenido crudo de termic_guard/edge/estado.</summary>
-        public string EstadoEdge { get; private set; }
+        /// <summary>Último edge/estado recibido; null si aún no llegó ninguno.</summary>
+        public EstadoEdge Edge { get; private set; }
+        DateTime edgeVistoUtc;
+
+        /// <summary>El Edge publica cada 2 s. edge/estado es retenido: sin este plazo, un Edge muerto parecería vivo.</summary>
+        public bool EdgeVivo(DateTime ahoraUtc) => Edge != null && (ahoraUtc - edgeVistoUtc).TotalSeconds < 10;
 
         public EstadoNodo Obtener(string id) => id != null && nodos.TryGetValue(id, out var e) ? e : null;
 
@@ -102,11 +106,7 @@ namespace TermicGuard.Datos
         {
             if (topico == null || !topico.StartsWith(prefijo, StringComparison.Ordinal)) return false;
             var resto = topico.Substring(prefijo.Length);
-            if (resto == "edge/estado")
-            {
-                EstadoEdge = contenido;
-                return true;
-            }
+            if (resto == "edge/estado") return AplicarEdge(contenido, ahoraUtc);
 
             var corte = resto.LastIndexOf('/');
             if (corte <= 0 || corte == resto.Length - 1) return false;
@@ -137,12 +137,20 @@ namespace TermicGuard.Datos
             }
         }
 
+        bool AplicarEdge(string contenido, DateTime ahoraUtc)
+        {
+            try { Edge = JsonTG.Leer<EstadoEdge>(contenido); }
+            catch (JsonException) { return false; }
+            edgeVistoUtc = ahoraUtc;
+            return true;
+        }
+
         void AplicarTelemetria(string id, Lectura l, DateTime ahoraUtc)
         {
-            var lectura = l with { Fecha = ahoraUtc };
+            var fecha = ahoraUtc.AddMilliseconds(-l.RetrasoMs);
             var e = Actual(id);
-            lecturas[id].Agregar(lectura);
-            nodos[id] = e with { UltimaLecturaUtc = ahoraUtc, T1 = l.Sensor1 ?? e.T1, T2 = l.Sensor2 ?? e.T2, Rssi = l.Rssi };
+            lecturas[id].Agregar(l with { Fecha = fecha });
+            nodos[id] = e with { UltimaLecturaUtc = fecha, T1 = l.Sensor1 ?? e.T1, T2 = l.Sensor2 ?? e.T2, Rssi = l.Rssi };
         }
 
         void AplicarReportado(string id, EstadoReportado r)

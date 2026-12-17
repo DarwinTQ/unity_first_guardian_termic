@@ -1,0 +1,11 @@
+metrica,valor
+Duplicados emitidos por los nodos,63
+Duplicados filtrados por el Edge,63
+Re-POST: aceptados 1.er envio,20
+Re-POST: aceptados 2.o envio,0
+Re-POST: duplicados 2.o envio,20
+eventos: total,3471
+eventos: distintos,3471
+lecturas: total (con event_id),3153
+lecturas: distintos,3153
+count == count distinct,True

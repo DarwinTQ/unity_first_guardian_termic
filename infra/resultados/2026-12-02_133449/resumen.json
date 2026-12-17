@@ -1,0 +1,129 @@
+{
+  "fecha": "2026-12-02_133449",
+  "rapido": true,
+  "repeticiones": 5,
+  "latencias_wan_ms": [
+    50,
+    150
+  ],
+  "tabla": [
+    {
+      "escenario": "Cloud",
+      "msg_tx": 66,
+      "bytes_wan": 24072,
+      "latencia_ms": 127.48,
+      "recuperados_pct": null,
+      "nota": "Modo crudo + regla en backend, WAN emulada 50 ms"
+    },
+    {
+      "escenario": "Edge",
+      "msg_tx": 13,
+      "bytes_wan": 4944,
+      "latencia_ms": 15.61,
+      "recuperados_pct": null,
+      "nota": "Modo agregado + regla local en el Edge"
+    },
+    {
+      "escenario": "Offline",
+      "msg_tx": 9,
+      "bytes_wan": 5313,
+      "latencia_ms": 4273.7,
+      "recuperados_pct": 100.0,
+      "nota": "Eventos durante la caida; latencia = tiempo de vaciado del buffer"
+    },
+    {
+      "escenario": "Twin command",
+      "msg_tx": 10,
+      "bytes_wan": null,
+      "latencia_ms": 45.19,
+      "recuperados_pct": 100.0,
+      "nota": "Latencia = T_conv medio; recuperados = % de comandos convergidos"
+    }
+  ],
+  "experimentos": [
+    {
+      "id": "A",
+      "titulo": "Crudo vs agregado (trafico WAN)",
+      "metricas": {
+        "Duracion por modo [s]": 30,
+        "Mensajes WAN crudo": 66,
+        "Mensajes WAN agregado": 13,
+        "Bytes WAN crudo (B_raw)": 24072,
+        "Bytes WAN agregado (B_edge)": 4944,
+        "R_trafico = 1 - B_edge/B_raw": 0.7946
+      }
+    },
+    {
+      "id": "B",
+      "titulo": "Regla en Cloud vs en Edge (latencia de respuesta)",
+      "metricas": {
+        "Edge (WAN 50 ms) media [ms]": 15.61,
+        "Edge (WAN 50 ms) p95 [ms]": 18.76,
+        "Cloud (WAN 50 ms) media [ms]": 127.48,
+        "Cloud (WAN 50 ms) p95 [ms]": 137.14,
+        "Edge (WAN 150 ms) media [ms]": 9.13,
+        "Edge (WAN 150 ms) p95 [ms]": 10.11,
+        "Cloud (WAN 150 ms) media [ms]": 323.07,
+        "Cloud (WAN 150 ms) p95 [ms]": 324.57,
+        "Repeticiones por configuracion": 5
+      }
+    },
+    {
+      "id": "C",
+      "titulo": "Desconexion del backend (store-and-forward)",
+      "metricas": {
+        "Caida del backend [s]": 30,
+        "Eventos generados durante la caida": 9,
+        "Eventos generados en total": 15,
+        "Backlog maximo": 9,
+        "Tiempo de vaciado desde que vuelve la API [s]": 4.3,
+        "Bytes reenviados en la recuperacion": 5313,
+        "Eventos nuevos en BD": 15,
+        "Recuperados [%]": 100.0,
+        "event_id repetidos en eventos": 0,
+        "event_id repetidos en lecturas": 0
+      }
+    },
+    {
+      "id": "D",
+      "titulo": "Convergencia del Digital Twin",
+      "metricas": {
+        "Cambios de desired": 10,
+        "Convergidos": 10,
+        "T_conv media [ms]": 45.19,
+        "T_conv desv. [ms]": 11.97,
+        "T_conv p50 [ms]": 49.3,
+        "T_conv p95 [ms]": 51.5,
+        "T_conv max [ms]": 51.5,
+        "Twin OFFLINE con el nodo caido": true,
+        "T_conv con nodo caido 5 s [ms]": 5219.5,
+        "Convergencia tras reconectar [ms]": 236.8,
+        "Sync final": "SYNCED"
+      }
+    },
+    {
+      "id": "E",
+      "titulo": "Idempotencia (sin duplicados)",
+      "metricas": {
+        "Duplicados emitidos por los nodos": 13,
+        "Duplicados filtrados por el Edge": 13,
+        "Re-POST: aceptados 1.er envio": 20,
+        "Re-POST: aceptados 2.o envio": 0,
+        "Re-POST: duplicados 2.o envio": 20,
+        "eventos: total": 1202,
+        "eventos: distintos": 1202,
+        "lecturas: total (con event_id)": 894,
+        "lecturas: distintos": 894,
+        "count == count distinct": true
+      }
+    }
+  ],
+  "conclusiones": [
+    "A: agregar en el Edge (ventana de 10 lecturas) redujo el trafico WAN de 24072 B a 4944 B: R_trafico = 79.5%.",
+    "B: con WAN de 50 ms la regla en el Edge responde en 15.6 ms frente a 127.5 ms en la nube (8x); la del Edge no depende de la WAN.",
+    "B: con WAN de 150 ms la regla en el Edge responde en 9.1 ms frente a 323.1 ms en la nube (35x); la del Edge no depende de la WAN.",
+    "C: con el backend caido 30 s el buffer llego a 9 eventos y se vacio en 4.3 s tras volver la API (incluye la espera del backoff); recuperados 100.0 %, 0 duplicados en BD.",
+    "D: T_conv medio 45.19 ms (p95 51.5 ms) en 10/10 cambios; con el nodo caido el twin quedo OFFLINE y convergio 236.8 ms despues de reconectar.",
+    "E: el Edge filtro 13 de 13 duplicados; el re-POST del mismo lote dio 0 aceptados y 20 duplicados; count == count distinct: True."
+  ]
+}

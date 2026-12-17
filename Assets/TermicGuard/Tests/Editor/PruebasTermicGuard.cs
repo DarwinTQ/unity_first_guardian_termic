@@ -217,8 +217,41 @@ namespace TermicGuard.Tests
             var r = Nuevo();
             Assert.IsFalse(r.AplicarMensajeMqtt("termic_guard/telemetria/n1", "{no es json", T0));
             Assert.IsFalse(r.AplicarMensajeMqtt("otro/telemetria/n1", "{}", T0));
-            Assert.IsTrue(r.AplicarMensajeMqtt("termic_guard/edge/estado", "online", T0));
-            Assert.AreEqual("online", r.EstadoEdge);
+            Assert.IsFalse(r.AplicarMensajeMqtt("termic_guard/edge/estado", "{no es json", T0));
+            Assert.IsNull(r.Edge);
+        }
+
+        [Test]
+        public void EstadoEdge_SeParseaYCaducaSinMensajesNuevos()
+        {
+            var r = Nuevo();
+            Assert.IsFalse(r.EdgeVivo(T0));
+            Assert.IsTrue(r.AplicarMensajeMqtt("termic_guard/edge/estado",
+                @"{""edge_id"":""edge-01"",""backend_ok"":false,""buffer_pendientes"":42,""r_trafico"":0.872,""duplicados_filtrados"":64,""descartes"":{""duplicado"":64}}", T0));
+            Assert.IsFalse(r.Edge.BackendOk);
+            Assert.AreEqual(42, r.Edge.BufferPendientes);
+            Assert.AreEqual(0.872, r.Edge.RTrafico.Value, 1e-9);
+            Assert.IsTrue(r.EdgeVivo(T0.AddSeconds(9)));
+            Assert.IsFalse(r.EdgeVivo(T0.AddSeconds(11)));
+        }
+
+        [Test]
+        public void LecturaRepetida_NoSeDuplica_YOtroArranqueSi()
+        {
+            var r = Nuevo();
+            const string a = @"{""sensor1"":33,""seq"":1,""boot_id"":7}", b = @"{""sensor1"":33,""seq"":1,""boot_id"":8}";
+            r.AplicarMensajeMqtt("termic_guard/telemetria/n1", a, T0);
+            r.AplicarMensajeMqtt("termic_guard/telemetria/n1", a, T0.AddSeconds(1));
+            r.AplicarMensajeMqtt("termic_guard/telemetria/n1", b, T0.AddSeconds(2));
+            Assert.AreEqual(2, r.Lecturas("n1").Count);
+        }
+
+        [Test]
+        public void LecturaDelBufferDelNodo_ConservaSuHora()
+        {
+            var r = Nuevo();
+            r.AplicarMensajeMqtt("termic_guard/telemetria/n1", @"{""sensor1"":33,""seq"":1,""boot_id"":7,""retraso_ms"":90000}", T0);
+            Assert.AreEqual(T0.AddSeconds(-90), r.Lecturas("n1")[0].Fecha);
         }
     }
 }

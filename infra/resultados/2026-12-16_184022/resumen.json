@@ -1,0 +1,69 @@
+{
+  "fecha": "2026-12-16_184022",
+  "rapido": true,
+  "repeticiones": 5,
+  "latencias_wan_ms": [
+    50,
+    150
+  ],
+  "tabla": [
+    {
+      "escenario": "Cloud",
+      "msg_tx": null,
+      "bytes_wan": null,
+      "latencia_ms": null,
+      "recuperados_pct": null,
+      "nota": "Modo crudo + regla en backend, WAN emulada 50 ms"
+    },
+    {
+      "escenario": "Edge",
+      "msg_tx": null,
+      "bytes_wan": null,
+      "latencia_ms": null,
+      "recuperados_pct": null,
+      "nota": "Modo agregado + regla local en el Edge"
+    },
+    {
+      "escenario": "Offline",
+      "msg_tx": null,
+      "bytes_wan": null,
+      "latencia_ms": null,
+      "recuperados_pct": null,
+      "nota": "Eventos durante la caida; latencia = tiempo de vaciado del buffer"
+    },
+    {
+      "escenario": "Twin command",
+      "msg_tx": 10,
+      "bytes_wan": null,
+      "latencia_ms": 45.17,
+      "recuperados_pct": 100.0,
+      "nota": "Latencia = T_conv medio; recuperados = % de comandos convergidos"
+    }
+  ],
+  "experimentos": [
+    {
+      "id": "D",
+      "titulo": "Convergencia del Digital Twin",
+      "metricas": {
+        "Cambios de desired": 10,
+        "Convergidos": 10,
+        "T_conv media [ms]": 45.17,
+        "T_conv desv. [ms]": 13.28,
+        "T_conv p50 [ms]": 49.45,
+        "T_conv p95 [ms]": 51.5,
+        "T_conv max [ms]": 51.5,
+        "Twin OFFLINE con el nodo caido": true,
+        "T_conv con nodo caido 5 s [ms]": 5274.4,
+        "Convergencia tras reconectar [ms]": 308.2,
+        "Sync final": "SYNCED",
+        "Reinicios del nodo con twin SYNCED": 3,
+        "Reinicios recuperados": 3,
+        "Arranque -> desired reaplicado p50 [ms]": 74.26,
+        "Arranque -> desired reaplicado max [ms]": 77.4
+      }
+    }
+  ],
+  "conclusiones": [
+    "D: T_conv medio 45.17 ms (p95 51.5 ms) en 10/10 cambios; con el nodo caido el twin quedo OFFLINE y convergio 308.2 ms despues de reconectar. Tras reiniciar el nodo, 3/3 veces recupero su desired (p50 74.26 ms)."
+  ]
+}

@@ -112,3 +112,23 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# ---------- TermicGuard ----------
+
+# Ejecutable de Windows exportado desde Unity
+/planta_termic/
+
+# Python (infra/servicios)
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Variables locales de docker compose (EDGE_TOKEN, etc.)
+.env
+
+# Copias comprimidas de las carpetas de resultados
+/infra/resultados/*.zip
+
+# Binarios compilados por Arduino IDE
+/arduino_ide/**/build/

@@ -109,7 +109,7 @@ namespace TermicGuard.UI
             sb.AppendLine($"<b>Reportado</b>  relay {(r == null ? "—" : r.Relay ? "ON" : "OFF")} · v{r?.Version.ToString() ?? "—"} · origen {r?.Origen ?? "—"}");
             sb.AppendLine($"<b>Deseado</b> <size=85%>(intención)</size>  relay {(d == null ? "—" : d.Relay ? "ON" : "OFF")} · v{d?.Version.ToString() ?? "—"}");
             if (e.Sync == SyncStatus.DIVERGED)
-                sb.AppendLine(Paleta.Pintar("Ganó la regla local de seguridad (origen local): el nodo no sigue la intención.", Paleta.Diverged));
+                sb.AppendLine(Paleta.Pintar($"Ganó una regla autónoma (origen {r?.Origen ?? "—"}): el nodo no sigue la intención.", Paleta.Diverged));
             var tconv = e.UltimoComando?.TConvMs;
             sb.Append($"Último T_conv: <b>{(tconv.HasValue ? $"{tconv.Value:0} ms" : "—")}</b>");
             detalle.text = sb.ToString();
